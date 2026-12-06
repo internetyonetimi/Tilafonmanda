@@ -39,23 +39,26 @@ KEY_PASS='gizli-sifre' ANDROID_HOME=/yol/android-sdk ./build.sh
 
 İmza şifresi `KEY_PASS` ortam değişkeninden okunur, betikte hazır bir şifre yoktur. `key.jks` yoksa bu şifreyle yeni bir anahtar oluşturulur. Anahtar dosyasını (`*.jks`) depoya eklemeyin.
 
-### GitHub Actions ile otomatik derleme
-
-`.github/workflows/build.yml`, `main` dalına her gönderimde APK'yı derler ve indirilebilir dosya (artifact) olarak ekler. Bir Release yayınlandığında `tilafonmanda.apk` otomatik olarak o sürüme eklenir. Gerekli gizli değerler (Settings → Secrets and variables → Actions):
-
-| Secret | İçerik |
-|---|---|
-| `KEYSTORE_BASE64` | `key.jks` dosyasının base64 hali (`base64 -w0 key.jks`) |
-| `KEY_PASS` | Anahtarın şifresi |
-
-Bu değerler yoksa (ör. başkasının açtığı PR'larda) derleme yalnızca test için geçici bir anahtarla imzalanır.
-
 Hazır kumanda kütüphanesi (`assets/lib/`), [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) veritabanından `tools/conv.py` ile üretilir:
 
 ```bash
 git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB.git
 python3 tools/conv.py Flipper-IRDB assets/lib
 ```
+
+### Otomatik derleme ve sürüm (GitHub Actions)
+
+- `build.yml`: `main` dalına her gönderimde ve her PR'da APK'yı derler, indirilebilir dosya (artifact) olarak ekler.
+- `release.yml`: `v` ile başlayan bir etiket gönderildiğinde (`git tag v2.2 && git push origin v2.2`) APK'yı derler, imzalar ve `tilafonmanda.apk` olarak Releases sayfasına ekler.
+
+Bunun için depoda iki gizli değer (Settings → Secrets and variables → Actions) tanımlı olmalı:
+
+| Gizli değer | İçerik |
+|---|---|
+| `KEYSTORE_BASE64` | `key.jks` dosyasının base64 hâli (`base64 -w0 key.jks`) |
+| `KEY_PASS` | İmza anahtarının şifresi |
+
+Bu değerler yoksa `build.yml` yalnızca test için geçici bir anahtarla imzalar; `release.yml` ise hata verip durur.
 
 ## Proje yapısı
 
