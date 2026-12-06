@@ -2,13 +2,13 @@
 # Tilafonmanda APK derleme betiği (Gradle gerektirmez).
 # Gerekenler: JDK 17+, Android SDK (platforms;android-34 ve build-tools;36.0.0)
 #   ANDROID_HOME=/yol/android-sdk ./build.sh
-# İmza anahtarı yoksa key.jks otomatik oluşturulur (depoya eklemeyin).
+# İmza: KEY_PASS=şifre ./build.sh  — key.jks yoksa bu şifreyle yeni anahtar oluşturulur (depoya eklemeyin).
 set -e
 cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
 BT="$SDK/build-tools/36.0.0"
 AJ="$SDK/platforms/android-34/android.jar"
-PASS="${KEY_PASS:-tilafonmanda}"
+PASS="${KEY_PASS:?KEY_PASS ortam değişkeni gerekli (imza anahtarının şifresi)}"
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip

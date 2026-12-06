@@ -33,7 +33,7 @@ Android 5.0 (API 21) ve üstü, IR vericili bir telefon gerekir.
 Gradle gerekmez. JDK 17+ ve Android SDK (`platforms;android-34`, `build-tools;36.0.0`) yeterli:
 
 ```bash
-ANDROID_HOME=/yol/android-sdk ./build.sh
+ANDROID_HOME=/yol/android-sdk KEY_PASS=şifren ./build.sh
 # çıktı: build/Tilafonmanda.apk
 ```
 
@@ -43,6 +43,15 @@ Hazır kumanda kütüphanesi (`assets/lib/`), [Flipper-IRDB](https://github.com/
 git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB.git
 python3 tools/conv.py Flipper-IRDB assets/lib
 ```
+
+### Otomatik sürüm (GitHub Actions)
+
+`v` ile başlayan bir etiket gönderildiğinde (`git tag v2.2 && git push origin v2.2`) APK GitHub'da derlenir, imzalanır ve Releases sayfasına eklenir. Bunun için depoda iki gizli değer (Settings → Secrets and variables → Actions) tanımlı olmalı:
+
+| Gizli değer | İçerik |
+|---|---|
+| `KEYSTORE_BASE64` | `key.jks` dosyasının base64 hâli (`base64 -w0 key.jks`) |
+| `KEY_PASS` | İmza anahtarının şifresi |
 
 ## Proje yapısı
 
