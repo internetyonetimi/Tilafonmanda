@@ -22,7 +22,7 @@ Desteklenen protokoller: NEC, NECext, Samsung32, SIRC 12/15/20, RC5, RC5X, RC6, 
 
 ## Kurulum
 
-1. [Releases](../../releases) sayfasından `Tilafonmanda.apk` dosyasını indir.
+1. [Releases](../../releases) sayfasından `tilafonmanda.apk` dosyasını indir.
 2. Telefonda aç ve "bilinmeyen kaynaklardan yükleme" iznini ver.
 3. Telefonun **üst kenarını** cihaza doğrultup kullan.
 
@@ -33,9 +33,22 @@ Android 5.0 (API 21) ve üstü, IR vericili bir telefon gerekir.
 Gradle gerekmez. JDK 17+ ve Android SDK (`platforms;android-34`, `build-tools;36.0.0`) yeterli:
 
 ```bash
-ANDROID_HOME=/yol/android-sdk ./build.sh
-# çıktı: build/Tilafonmanda.apk
+KEY_PASS='gizli-sifre' ANDROID_HOME=/yol/android-sdk ./build.sh
+# çıktı: build/tilafonmanda.apk
 ```
+
+İmza şifresi `KEY_PASS` ortam değişkeninden okunur, betikte hazır bir şifre yoktur. `key.jks` yoksa bu şifreyle yeni bir anahtar oluşturulur. Anahtar dosyasını (`*.jks`) depoya eklemeyin.
+
+### GitHub Actions ile otomatik derleme
+
+`.github/workflows/build.yml`, `main` dalına her gönderimde APK'yı derler ve indirilebilir dosya (artifact) olarak ekler. Bir Release yayınlandığında `tilafonmanda.apk` otomatik olarak o sürüme eklenir. Gerekli gizli değerler (Settings → Secrets and variables → Actions):
+
+| Secret | İçerik |
+|---|---|
+| `KEYSTORE_BASE64` | `key.jks` dosyasının base64 hali (`base64 -w0 key.jks`) |
+| `KEY_PASS` | Anahtarın şifresi |
+
+Bu değerler yoksa (ör. başkasının açtığı PR'larda) derleme yalnızca test için geçici bir anahtarla imzalanır.
 
 Hazır kumanda kütüphanesi (`assets/lib/`), [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) veritabanından `tools/conv.py` ile üretilir:
 
