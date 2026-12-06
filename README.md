@@ -22,7 +22,7 @@ Desteklenen protokoller: NEC, NECext, Samsung32, SIRC 12/15/20, RC5, RC5X, RC6, 
 
 ## Kurulum
 
-1. [Releases](../../releases) sayfasından `Tilafonmanda.apk` dosyasını indir.
+1. [Releases](../../releases) sayfasından `tilafonmanda.apk` dosyasını indir.
 2. Telefonda aç ve "bilinmeyen kaynaklardan yükleme" iznini ver.
 3. Telefonun **üst kenarını** cihaza doğrultup kullan.
 
@@ -33,9 +33,11 @@ Android 5.0 (API 21) ve üstü, IR vericili bir telefon gerekir.
 Gradle gerekmez. JDK 17+ ve Android SDK (`platforms;android-34`, `build-tools;36.0.0`) yeterli:
 
 ```bash
-ANDROID_HOME=/yol/android-sdk KEY_PASS=şifren ./build.sh
-# çıktı: build/Tilafonmanda.apk
+KEY_PASS='gizli-sifre' ANDROID_HOME=/yol/android-sdk ./build.sh
+# çıktı: build/tilafonmanda.apk
 ```
+
+İmza şifresi `KEY_PASS` ortam değişkeninden okunur, betikte hazır bir şifre yoktur. `key.jks` yoksa bu şifreyle yeni bir anahtar oluşturulur. Anahtar dosyasını (`*.jks`) depoya eklemeyin.
 
 Hazır kumanda kütüphanesi (`assets/lib/`), [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) veritabanından `tools/conv.py` ile üretilir:
 
@@ -44,14 +46,19 @@ git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB.git
 python3 tools/conv.py Flipper-IRDB assets/lib
 ```
 
-### Otomatik sürüm (GitHub Actions)
+### Otomatik derleme ve sürüm (GitHub Actions)
 
-`v` ile başlayan bir etiket gönderildiğinde (`git tag v2.2 && git push origin v2.2`) APK GitHub'da derlenir, imzalanır ve Releases sayfasına eklenir. Bunun için depoda iki gizli değer (Settings → Secrets and variables → Actions) tanımlı olmalı:
+- `build.yml`: `main` dalına her gönderimde ve her PR'da APK'yı derler, indirilebilir dosya (artifact) olarak ekler.
+- `release.yml`: `v` ile başlayan bir etiket gönderildiğinde (`git tag v2.2 && git push origin v2.2`) APK'yı derler, imzalar ve `tilafonmanda.apk` olarak Releases sayfasına ekler.
+
+Bunun için depoda iki gizli değer (Settings → Secrets and variables → Actions) tanımlı olmalı:
 
 | Gizli değer | İçerik |
 |---|---|
 | `KEYSTORE_BASE64` | `key.jks` dosyasının base64 hâli (`base64 -w0 key.jks`) |
 | `KEY_PASS` | İmza anahtarının şifresi |
+
+Bu değerler yoksa `build.yml` yalnızca test için geçici bir anahtarla imzalar; `release.yml` ise hata verip durur.
 
 ## Proje yapısı
 

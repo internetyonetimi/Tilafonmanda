@@ -45,12 +45,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Tilafonmanda
-          path: build/Tilafonmanda.apk
+          name: tilafonmanda-apk
+          path: build/tilafonmanda.apk
 
       - name: Sürüme ekle
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/Tilafonmanda.apk
+          files: build/tilafonmanda.apk
           generate_release_notes: true
