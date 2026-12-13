@@ -89,11 +89,13 @@ final class Library {
         final ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_list_item_1, new ArrayList<>(names));
         lv.setAdapter(ad);
         box.addView(lv, new LinearLayout.LayoutParams(-1, a.dp(380)));
-        final AlertDialog dlg = new AlertDialog.Builder(a)
+        AlertDialog.Builder bld = new AlertDialog.Builder(a)
                 .setTitle(cat.optString("n") + " — marka seç")
                 .setView(box)
-                .setNegativeButton("Vazgeç", null)
-                .show();
+                .setNegativeButton("Vazgeç", null);
+        // Yan markalar listede olmayabilir; aynı kodu kullanan ana aileyi bulmaya yönlendir.
+        if ("tv".equals(type)) bld.setNeutralButton("Markam yok", (d, w) -> Family.open(a, cb));
+        final AlertDialog dlg = bld.show();
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
             public void onTextChanged(CharSequence s, int st, int b2, int c) { }

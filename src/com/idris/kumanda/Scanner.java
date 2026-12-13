@@ -171,6 +171,15 @@ final class Scanner {
         saveBtn.setTextSize(16);
         c3.addView(saveBtn, a.lp(-1, a.dp(56), 0, 8, 0, 0));
 
+        Button famBtn = a.button("🔎 Bu kod hangi aileden?", Base.KEY_HI, v -> {
+            stop();
+            if (last == null) { a.toast("Önce bir kod gönder"); return; }
+            org.json.JSONArray one = new org.json.JSONArray();
+            one.put(last);
+            Family.identify(a, one, "Bulunan kod");
+        });
+        c3.addView(famBtn, a.lp(-1, a.dp(48), 0, 8, 0, 0));
+
         LinearLayout c4 = a.card(root, "Son gönderilenler (dokun = tekrar gönder)");
         historyBox = a.vbox();
         c4.addView(historyBox);
