@@ -13,6 +13,8 @@ Reklam yok, internet izni yok, hesap yok. Uygulama yalnızca IR sinyali gönderi
 - **Basılı tutunca tekrar:** Ses, fan hızı ve sıcaklık gibi düğmeler basılı tutulunca sürekli gönderir.
 - **Dokunsal geri bildirim:** Her gönderimde titreşim ve ekranda IR ışığı.
 - **Hazır kumanda kütüphanesi:** 13 kategoride yaklaşık 1.400 model, internetsiz çalışır. Her modelin yanındaki **⏻ Dene** düğmesiyle cihazının tepki verdiği modeli bulursun.
+- **TV marka ailesi bulma:** Yan markalar çoğu zaman büyük bir markanın kumanda kodunu kullanır. Markayı yazarsın, uygulama hangi aileden olduğunu söyler (ör. "Viore aslında Samsung ailesinden") ve o ailenin kumandalarını açar. Marka listede yoksa **dene-bul** her ailenin güç kodunu sırayla gönderir; televizyon kapandığında ailesi bulunur ve bu telefonda o marka adıyla hatırlanır.
+- **"Hangi aileden?" karşılaştırması:** Kod tarayıcıyla bulunan bir kodu ya da isimsiz bir kumandanın tüm düğmelerini hazır kumandalarla karşılaştırır, en çok düğmesi tutan aileleri gösterir.
 - **Kod tarayıcı:** Listede olmayan cihazlar için NEC, NEC-ext, Samsung32, Sony SIRC (12/15/20), Philips RC5/RC6 protokollerinde kodları sırayla dener. Tepki veren kodu kaydedip adlandırırsın.
 - **Pronto Hex desteği:** İnternette bulduğun Pronto kodlarını yapıştırarak düğme ekleyebilirsin.
 - **Düzenleme modu:** Düğmeleri yeniden adlandır, sırala, kopyala, sil, başka kumandaya taşı.
@@ -44,7 +46,12 @@ Hazır kumanda kütüphanesi (`assets/lib/`), [Flipper-IRDB](https://github.com/
 ```bash
 git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB.git
 python3 tools/conv.py Flipper-IRDB assets/lib
+python3 tools/families.py assets/lib
 ```
+
+`tools/families.py`, TV marka ailelerini (`assets/lib/tv_families.json`) elle yazılmış bir liste olmadan, veritabanındaki gerçek kodlardan çıkarır: güç düğmesi aynı protokol, cihaz adresi ve komutu gönderen modeller aynı aileden sayılır. Ham (RAW) güç kodları karşılaştırılamadığı için ailelere katılmaz.
+
+**"Hangi aileden?" nasıl karşılaştırır:** Her kod gönderilen bitlere göre tek biçime çevrilir (NEC ve NEC-ext aynı biçime gelir) ve hazır kumandaların düğmeleriyle protokol + adres + komut olarak karşılaştırılır. Komut eşleşmesi yoksa yalnızca aynı protokol ve adresi kullanan TV aileleri "kesin değil" diye gösterilir. Ham sinyaller ve Pronto kodlar karşılaştırılamaz. Telefonun IR'ı yalnızca gönderdiği için kumandanın kendisi okunamaz; karşılaştırma uygulamaya kaydedilmiş kodlarla yapılır.
 
 ### Otomatik derleme ve sürüm (GitHub Actions)
 
@@ -68,8 +75,10 @@ Bu değerler yoksa `build.yml` yalnızca test için geçici bir anahtarla imzala
 | `src/.../MainActivity.java` | Kumanda ekranı, cihaz sekmeleri, düzenleme, içe/dışa aktarma |
 | `src/.../Library.java` | Hazır kumanda kütüphanesi (kategori → marka → model) |
 | `src/.../Scanner.java` | Kod tarayıcı ekranı |
+| `src/.../Family.java` | TV marka ailesi bulma, dene-bul ve "hangi aileden?" karşılaştırması |
 | `src/.../Base.java` | Ortak görünüm yardımcıları |
 | `tools/conv.py` | Flipper-IRDB → uygulama kütüphanesi dönüştürücü |
+| `tools/families.py` | Aynı güç kodunu kullanan TV markalarını ailelere ayırır |
 
 ## Katkı
 

@@ -788,6 +788,9 @@ public class MainActivity extends Base {
         }
         c.addView(wide("📚  Hazır kumandalardan seç (≈1400 model)", ACCENT, v ->
                 Library.open(this, (brand, model, type, ks) -> fillCurrent(ks))), lp(-1, dp(52), 0, 8, 0, 0));
+        if ("tv".equals(dev().optString("type")))
+            c.addView(wide("📺  TV markasından ailesini bul", KEY_HI, v ->
+                    Family.open(this, (brand, model, type, ks) -> fillCurrent(ks))), lp(-1, dp(52), 0, 8, 0, 0));
         c.addView(wide("🔍  Kod tarayıcıyla bul", KEY_HI, v -> openScanner()), lp(-1, dp(52), 0, 8, 0, 0));
         c.addView(wide("📋  Yedek / dışa aktarılmış metni yapıştır", KEY_HI, v -> pasteDialog()), lp(-1, dp(52), 0, 8, 0, 0));
     }
@@ -835,25 +838,15 @@ public class MainActivity extends Base {
     // ================================================================ kumanda yönetimi
 
     void addDeviceDialog() {
-        String[] items = {"📚  Hazır kumandalardan seç (TV, klima, vantilatör…)", "✏️  Boş kumanda oluştur (kod tarayıcıyla doldur)",
-                "📋  Yedekten / paylaşılan metinden ekle"};
+        String[] items = {"📚  Hazır kumandalardan seç (TV, klima, vantilatör…)",
+                "📺  TV markamın ailesini bul (yan markalar, dene-bul)",
+                "✏️  Boş kumanda oluştur (kod tarayıcıyla doldur)", "📋  Yedekten / paylaşılan metinden ekle"};
         new AlertDialog.Builder(this)
                 .setTitle("Yeni kumanda")
                 .setItems(items, (d, w) -> {
-                    if (w == 0) Library.open(this, (brand, model, type, ks) -> {
-                        String def = brand.equalsIgnoreCase(model) || model.toLowerCase(TR).startsWith(brand.toLowerCase(TR))
-                                ? model : brand + " " + model;
-                        if (def.length() > 24) def = brand;
-                        final String fdef = def;
-                        askName("Kumandanın adı", fdef, n -> {
-                            JSONObject dv = newDevice(n, type);
-                            devices.put(dv);
-                            cur = devices.length() - 1;
-                            fillCurrent(ks);
-                            toast(n + " eklendi");
-                        });
-                    });
-                    else if (w == 1) chooseType(-1, t -> askName("Kumandanın adı", TYPE_NAMES[typeIndex(t)], n -> {
+                    if (w == 0) Library.open(this, this::newFromLib);
+                    else if (w == 1) Family.open(this, this::newFromLib);
+                    else if (w == 2) chooseType(-1, t -> askName("Kumandanın adı", TYPE_NAMES[typeIndex(t)], n -> {
                         devices.put(newDevice(n, t));
                         cur = devices.length() - 1;
                         persist();
@@ -862,6 +855,20 @@ public class MainActivity extends Base {
                     else pasteDialog();
                 })
                 .show();
+    }
+
+    /** Kütüphaneden (ya da marka ailesinden) seçilen modelle yeni kumanda oluşturur. */
+    void newFromLib(String brand, String model, String type, JSONArray ks) {
+        String def = brand.equalsIgnoreCase(model) || model.toLowerCase(TR).startsWith(brand.toLowerCase(TR))
+                ? model : brand + " " + model;
+        if (def.length() > 24) def = brand;
+        askName("Kumandanın adı", def, n -> {
+            JSONObject dv = newDevice(n, type);
+            devices.put(dv);
+            cur = devices.length() - 1;
+            fillCurrent(ks);
+            toast(n + " eklendi");
+        });
     }
 
     interface TypeCb { void on(String t); }
@@ -879,7 +886,7 @@ public class MainActivity extends Base {
         String[] items = {"＋  Yeni kumanda ekle", "🔍  Kod tarayıcı (bu kumandaya)", "✎  Düğmeleri düzenle",
                 "Aa  Kumandayı yeniden adlandır", "🎛  Cihaz türünü / simgesini değiştir", "◀  Kumandayı sola taşı",
                 "↗  Bu kumandayı paylaş", "💾  Tüm kumandaları yedekle", "📋  Yedekten / metinden geri yükle",
-                "🗑  Bu kumandayı sil"};
+                "🔎  Bu kumanda hangi aileden?", "🗑  Bu kumandayı sil"};
         new AlertDialog.Builder(this)
                 .setTitle(typeIcon(dev().optString("type")) + "  " + curName())
                 .setItems(items, (d, w) -> {
@@ -905,7 +912,8 @@ public class MainActivity extends Base {
                         case 6: share(wrap(dev()), curName() + " kumandası"); break;
                         case 7: share(wrapAll(), "Tüm kumandalar"); break;
                         case 8: pasteDialog(); break;
-                        case 9: confirmDelete(); break;
+                        case 9: Family.identify(this, keys(), "\"" + curName() + "\""); break;
+                        case 10: confirmDelete(); break;
                     }
                 })
                 .show();
